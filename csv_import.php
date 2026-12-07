@@ -45,6 +45,10 @@ $PAGE->set_heading(get_string('csv_import', 'local_cohortbranding'));
 
 /**
  * Make a relative URL absolute based on a base URL.
+ *
+ * @param string $url URL that may be relative
+ * @param string $baseurl Base URL (scheme and host)
+ * @return string Absolute URL, or empty string
  */
 function local_cohortbranding_make_absolute($url, $baseurl) {
     if (empty($url)) {
@@ -65,7 +69,9 @@ function local_cohortbranding_make_absolute($url, $baseurl) {
 
 /**
  * Validate and normalise a hex colour string.
- * Returns #RRGGBB or empty string.
+ *
+ * @param string $color Colour string
+ * @return string #RRGGBB or empty string
  */
 function local_cohortbranding_normalize_hex($color) {
     $color = trim($color);
@@ -82,7 +88,9 @@ function local_cohortbranding_normalize_hex($color) {
 
 /**
  * Judge if a colour is too light (likely a background, not a brand colour).
- * Returns true if the colour should be skipped.
+ *
+ * @param string $hex Colour as #RRGGBB
+ * @return bool True if the colour should be skipped
  */
 function local_cohortbranding_is_too_light($hex) {
     $hex = ltrim($hex, '#');
@@ -255,7 +263,10 @@ function local_cohortbranding_scrape_site($url) {
 
 /**
  * Parse a CSV file and return rows as associative arrays.
- * Supports columns: name, url, primary_color, logo_url, secondary_color
+ * Supports columns: name, url, primary_color, logo_url, secondary_color.
+ *
+ * @param string $filepath Path to the CSV file
+ * @return array Rows as associative arrays
  */
 function local_cohortbranding_parse_csv($filepath) {
     $rows = [];
@@ -327,12 +338,16 @@ if ($uploadform->is_cancelled()) {
 // Step 3: Confirm and create cohorts + branding.
 
 if ($step === 3 && data_submitted() && confirm_sesskey()) {
-    $importjson = optional_param('importjson', '', PARAM_RAW); // pipeline-ignore: PARAM_RAW — JSON, cleaned.
+    // The import data is JSON built by the preview step; every field is cleaned below.
+    // pipeline-ignore: PARAM_RAW — JSON, cleaned.
+    $importjson = optional_param('importjson', '', PARAM_RAW);
     $importrows = json_decode($importjson, true);
 
     $created = 0;
     $skipped = 0;
     $errors = [];
+    $logosstored = 0;
+    $logowarnings = [];
 
     if ($importrows) {
         foreach ($importrows as $row) {
@@ -394,13 +409,33 @@ if ($step === 3 && data_submitted() && confirm_sesskey()) {
             $data->enabled        = 1;
 
             try {
-                \local_cohortbranding\manager::save_branding($data);
+                $brandingid = \local_cohortbranding\manager::save_branding($data);
                 $created++;
+
+                // 4. Download the logo and store it as an uploaded file.
+                // On success the URL is cleared; on failure it is kept as a fallback.
+                if ($logourl) {
+                    $logoerror = \local_cohortbranding\manager::store_logo_from_url($brandingid, $logourl);
+                    if ($logoerror === '') {
+                        $DB->set_field('local_cohortbranding', 'logourl', '', ['id' => $brandingid]);
+                        $logosstored++;
+                    } else {
+                        $logowarnings[] = get_string(
+                            'csv_import_logofailed',
+                            'local_cohortbranding',
+                            (object)['name' => $name, 'error' => $logoerror]
+                        );
+                    }
+                }
             } catch (Exception $e) {
                 $errors[] = "Could not save branding for \"{$name}\": " . $e->getMessage();
                 $skipped++;
             }
         }
+    }
+
+    if ($logosstored) {
+        \local_cohortbranding\manager::invalidate_cache();
     }
 
     // Show results.
@@ -411,6 +446,15 @@ if ($step === 3 && data_submitted() && confirm_sesskey()) {
             get_string('csv_import_success', 'local_cohortbranding', $created),
             'success'
         );
+    }
+    if ($logosstored > 0) {
+        echo $OUTPUT->notification(
+            get_string('csv_import_logosstored', 'local_cohortbranding', $logosstored),
+            'success'
+        );
+    }
+    foreach ($logowarnings as $warning) {
+        echo $OUTPUT->notification($warning, 'warning');
     }
     if ($skipped > 0) {
         echo $OUTPUT->notification("{$skipped} row(s) skipped (already have branding or no name).", 'info');

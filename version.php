@@ -30,11 +30,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_cohortbranding';
-$plugin->version   = 2026111700;          // 2026-11-17, v1.4.3
+$plugin->version   = 2026120700;          // 2026-12-07, v1.4.4
 $plugin->requires  = 2022041900;           // Moodle 4.0 minimum.
 $plugin->supported = [400, 503];           // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.4.3'; // Main organisation's branding.
+$plugin->release   = '1.4.4'; // Logo upload restored, login redirect fixed.
+$plugin->release_prev = '1.4.3';
 
 // PHP version requirement - raised to 8.1 for modern features.
 $plugin->requires_php = '8.1';

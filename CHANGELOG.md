@@ -1,3 +1,13 @@
+## [v1.4.4] - 2026-12-07
+
+### Fixed
+- Logging in no longer lands on a page of raw CSS (`/local/cohortbranding/cohortcss.php`). The branding stylesheet asked Moodle to log the person in when their session had expired, and Moodle then remembered the stylesheet as the page to return to after login. It now returns an empty stylesheet instead. Uploaded logos are served the same way.
+- The logo upload is back. It was added in 1.3.21 but left out of every release from 1.3.22 to 1.4.3, which went back to the old Logo URL box. The edit page has a standard Moodle file upload for the logo again, and the CSV import downloads each logo and stores it in Moodle (if a download fails, the URL is kept and used instead).
+
+### Upgrade notes
+- Nothing to do. Logos uploaded under 1.3.21 show again automatically. If a cohort was given a logo URL after its logo was uploaded, the URL is kept and the older upload is removed.
+- Cohorts that only have a logo URL keep working; the edit page shows the URL and lets you remove it once you have uploaded a file.
+
 ## [v1.4.3] - 2026-11-17
 
 ### Changed

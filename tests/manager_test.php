@@ -281,4 +281,43 @@ final class manager_test extends \advanced_testcase {
         \local_clientportal\people::set_main_client((int)$user->id, $b);
         $this->assertSame($cohortb, (int)manager::get_user_branding((int)$user->id)->cohortid);
     }
+
+    /**
+     * An uploaded logo is used instead of the stored URL, and is removed with the branding.
+     */
+    public function test_uploaded_logo_wins_and_is_deleted(): void {
+        $cohort = $this->getDataGenerator()->create_cohort();
+        $id = manager::save_branding((object)['cohortid' => $cohort->id, 'enabled' => 1,
+            'logourl' => 'https://example.com/old.png']);
+        $branding = manager::get_branding($id);
+        $this->assertSame('https://example.com/old.png', manager::get_logo_url($branding));
+
+        $fs = get_file_storage();
+        $syscontext = \context_system::instance();
+        $fs->create_file_from_string(['contextid' => $syscontext->id, 'component' => 'local_cohortbranding',
+            'filearea' => manager::LOGO_FILEAREA, 'itemid' => $id, 'filepath' => '/', 'filename' => 'logo.png'], 'png');
+        $url = manager::get_logo_url($branding);
+        $expected = '/pluginfile.php/' . $syscontext->id . '/local_cohortbranding/logo/' . $id . '/logo.png';
+        $this->assertStringContainsString($expected, $url);
+        $this->assertStringContainsString('content: url(', manager::generate_css($branding));
+
+        manager::delete_branding($id);
+        $this->assertNull(manager::get_logo_file($id));
+    }
+
+    /**
+     * Logo downloads refuse anything that is not a supported image, and unsafe SVGs.
+     */
+    public function test_logo_content_checks(): void {
+        $detect = new \ReflectionMethod(manager::class, 'detect_logo_extension');
+        $safe = new \ReflectionMethod(manager::class, 'is_safe_svg');
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+        $this->assertSame('png', $detect->invoke(null, $png));
+        $this->assertSame('svg', $detect->invoke(null, '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"></svg>'));
+        $this->assertSame('', $detect->invoke(null, '<html><body>Not found</body></html>'));
+        $this->assertTrue($safe->invoke(null, '<svg xmlns="http://www.w3.org/2000/svg"><rect fill="red"/></svg>'));
+        $this->assertFalse($safe->invoke(null, '<svg onload="alert(1)"></svg>'));
+        $this->assertFalse($safe->invoke(null, '<svg><script>alert(1)</script></svg>'));
+        $this->assertFalse($safe->invoke(null, '<svg><image href="https://evil.example/x.png"/></svg>'));
+    }
 }
