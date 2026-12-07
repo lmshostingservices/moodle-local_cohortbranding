@@ -320,4 +320,20 @@ final class manager_test extends \advanced_testcase {
         $this->assertFalse($safe->invoke(null, '<svg><script>alert(1)</script></svg>'));
         $this->assertFalse($safe->invoke(null, '<svg><image href="https://evil.example/x.png"/></svg>'));
     }
+
+    /**
+     * The stylesheet address changes when the branding is saved, so browsers pick up changes at once.
+     */
+    public function test_css_url_changes_with_branding(): void {
+        $this->resetAfterTest();
+        $cohort = $this->getDataGenerator()->create_cohort();
+        $id = manager::save_branding((object)['cohortid' => $cohort->id, 'primarycolor' => '#112233', 'enabled' => 1]);
+        $branding = manager::get_branding($id);
+        $first = manager::css_url($branding)->out(false);
+        $this->assertStringContainsString('/local/cohortbranding/cohortcss.php', $first);
+        $this->assertStringContainsString('b=' . $id, $first);
+
+        $branding->timemodified += 10;
+        $this->assertNotSame($first, manager::css_url($branding)->out(false));
+    }
 }

@@ -38,7 +38,8 @@ require('../../config.php');
 
 // Set headers first.
 header('Content-Type: text/css; charset=utf-8');
-header('Cache-Control: private, max-age=300');
+// A versioned URL (rev=...) changes whenever the branding or its logo changes, so it can be kept longer.
+header('Cache-Control: private, max-age=' . (optional_param('rev', 0, PARAM_INT) ? 86400 : 300));
 header('X-Content-Type-Options: nosniff');
 
 // Require login.
@@ -65,9 +66,9 @@ try {
         exit;
     }
 
-    echo "/* Cohort Branding v1.3.0 */\n";
+    echo "/* Cohort Branding */\n";
     echo $css;
-} catch (\Exception $e) {
+} catch (\Throwable $e) {
     // Safe fallback - don't break the page.
     \local_cohortbranding\manager::debug_log("CSS generation error: " . $e->getMessage());
     echo "/* Branding error - see debug log */\n";

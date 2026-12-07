@@ -54,12 +54,10 @@ if (!class_exists('\core\hook\output\before_http_headers')) {
                 return;
             }
 
-            $PAGE->requires->css(
-                new \moodle_url('/local/cohortbranding/cohortcss.php')
-            );
+            $PAGE->requires->css(\local_cohortbranding\manager::css_url($branding));
 
             \local_cohortbranding\manager::debug_log("CSS injected via legacy hook for user {$USER->id}");
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             // Safe fallback - log error but don't break the page.
             if (class_exists('\local_cohortbranding\manager')) {
                 \local_cohortbranding\manager::debug_log("Legacy hook error: " . $e->getMessage());
@@ -104,11 +102,9 @@ function local_cohortbranding_pluginfile($course, $cm, $context, $filearea, $arg
         return false;
     }
 
-    // Logos are only shown to logged-in users. Do not call require_login(): a background
-    // image request with an expired session would save this URL as the after-login page.
-    if (!isloggedin() || isguestuser()) {
-        return false;
-    }
+    // Logos are public, like the site logo: Client Portal shows a client's logo on its sign-in
+    // page, before anyone is logged in. Do not call require_login(): a background image request
+    // with an expired session would save this URL as the after-login page.
 
     $itemid = (int)array_shift($args);
     $filename = array_pop($args);

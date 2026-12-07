@@ -792,6 +792,29 @@ nav#header.fixed-top {
     }
 
     /**
+     * URL of the branding stylesheet for a branding record.
+     *
+     * The URL carries a revision made from the branding and its logo, so a saved change reaches
+     * the browser on the next page load instead of after its 5-minute stylesheet cache.
+     *
+     * @param object $branding Branding record
+     * @return \moodle_url
+     */
+    public static function css_url(object $branding): \moodle_url {
+        $rev = (int)($branding->timemodified ?? 0);
+        if (!empty($branding->id)) {
+            $file = self::get_logo_file((int)$branding->id);
+            if ($file) {
+                $rev = max($rev, (int)$file->get_timemodified());
+            }
+        }
+        return new \moodle_url('/local/cohortbranding/cohortcss.php', [
+            'b' => (int)($branding->id ?? 0),
+            'rev' => $rev,
+        ]);
+    }
+
+    /**
      * Resolve the logo URL for a branding record.
      * An uploaded file wins; otherwise falls back to the stored logourl (e.g. from CSV import).
      *

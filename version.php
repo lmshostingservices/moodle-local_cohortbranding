@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Cohort Branding v1.3.0 - Version information
+ * Cohort Branding - Version information
  *
  *
  * - Moodle 4.0-5.x support declared
@@ -30,12 +30,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_cohortbranding';
-$plugin->version   = 2026120700;          // 2026-12-07, v1.4.4
+$plugin->version   = 2026120701;          // 2026-12-07, v1.4.5
 $plugin->requires  = 2022041900;           // Moodle 4.0 minimum.
 $plugin->supported = [400, 503];           // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.4.4'; // Logo upload restored, login redirect fixed.
-$plugin->release_prev = '1.4.3';
+$plugin->release   = '1.4.5'; // Branding changes show at once.
+$plugin->release_prev = '1.4.4';
 
 // PHP version requirement - raised to 8.1 for modern features.
 $plugin->requires_php = '8.1';

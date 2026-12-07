@@ -56,12 +56,10 @@ class before_http_headers {
             }
 
             // Inject CSS.
-            $PAGE->requires->css(
-                new \moodle_url('/local/cohortbranding/cohortcss.php')
-            );
+            $PAGE->requires->css(\local_cohortbranding\manager::css_url($branding));
 
             \local_cohortbranding\manager::debug_log("CSS injected via hook for user {$USER->id}");
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             // Safe fallback - log error but don't break the page.
             \local_cohortbranding\manager::debug_log("Hook error: " . $e->getMessage());
         }

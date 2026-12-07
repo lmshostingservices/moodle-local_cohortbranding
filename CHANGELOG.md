@@ -1,3 +1,13 @@
+## [v1.4.5] - 2026-12-07
+
+### Fixed
+- Branding changes show on the next page load. The branding stylesheet always had the same address, so browsers kept the old colours and logo for up to 5 minutes after a save. Its address now changes whenever the branding or its logo changes.
+- Uploaded logos can be shown on Client Portal sign-in pages, before anyone has signed in. They were only served to signed-in people, so the sign-in page showed a broken image. Logos are public, like the site logo.
+- An unexpected PHP error while loading branding no longer stops the page; the page shows without branding instead.
+
+### Upgrade notes
+- Nothing to do. Pairs with Premium SaaS theme 1.7.2 (uploaded logos in the sidebar, cohort colour in dark mode) and Client Portal 2.4.1 (uploaded logos on sign-in pages).
+
 ## [v1.4.4] - 2026-12-07
 
 ### Fixed
