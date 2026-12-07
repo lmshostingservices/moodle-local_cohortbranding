@@ -264,8 +264,15 @@ final class manager_test extends \advanced_testcase {
         }
         require_once($CFG->dirroot . '/cohort/lib.php');
         $this->setAdminUser();
-        $client = fn(string $name) => \local_clientportal\manager::save_client((object)['name' => $name, 'cohortid' => 0,
-            'active' => 1, 'billing' => 0, 'ratecredit' => 0, 'ratelearner' => 0, 'rateenrol' => 0]);
+        $client = fn(string $name) => \local_clientportal\manager::save_client((object)[
+            'name' => $name,
+            'cohortid' => 0,
+            'active' => 1,
+            'billing' => 0,
+            'ratecredit' => 0,
+            'ratelearner' => 0,
+            'rateenrol' => 0,
+        ]);
         $a = $client('Alpha');
         $b = $client('Bravo');
         $cohorta = (int)\local_clientportal\manager::get_client($a)->cohortid;
@@ -287,15 +294,24 @@ final class manager_test extends \advanced_testcase {
      */
     public function test_uploaded_logo_wins_and_is_deleted(): void {
         $cohort = $this->getDataGenerator()->create_cohort();
-        $id = manager::save_branding((object)['cohortid' => $cohort->id, 'enabled' => 1,
-            'logourl' => 'https://example.com/old.png']);
+        $id = manager::save_branding((object)[
+            'cohortid' => $cohort->id,
+            'enabled' => 1,
+            'logourl' => 'https://example.com/old.png',
+        ]);
         $branding = manager::get_branding($id);
         $this->assertSame('https://example.com/old.png', manager::get_logo_url($branding));
 
         $fs = get_file_storage();
         $syscontext = \context_system::instance();
-        $fs->create_file_from_string(['contextid' => $syscontext->id, 'component' => 'local_cohortbranding',
-            'filearea' => manager::LOGO_FILEAREA, 'itemid' => $id, 'filepath' => '/', 'filename' => 'logo.png'], 'png');
+        $fs->create_file_from_string([
+            'contextid' => $syscontext->id,
+            'component' => 'local_cohortbranding',
+            'filearea' => manager::LOGO_FILEAREA,
+            'itemid' => $id,
+            'filepath' => '/',
+            'filename' => 'logo.png',
+        ], 'png');
         $url = manager::get_logo_url($branding);
         $expected = '/pluginfile.php/' . $syscontext->id . '/local_cohortbranding/logo/' . $id . '/logo.png';
         $this->assertStringContainsString($expected, $url);

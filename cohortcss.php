@@ -34,7 +34,8 @@ require('../../config.php');
 // background. If it is fetched while the session has expired, require_login() would save
 // this URL as the page to return to, and the next login would land on raw CSS instead of
 // the dashboard. A signed-out request just gets an empty stylesheet below.
-// pipeline-ignore: require_login, require_capability — the signed-in user's own branding stylesheet; checked with isloggedin().
+// pipeline-no-login: background stylesheet; signed-out requests get an empty stylesheet (isloggedin() check below).
+// pipeline-ignore: require_capability — the signed-in user's own branding stylesheet.
 
 // Set headers first.
 header('Content-Type: text/css; charset=utf-8');

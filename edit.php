@@ -286,15 +286,24 @@ echo <<<'HTML'
 HTML;
 
 echo $filemanagerhtml;
-echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'logofile', 'id' => 'id_logofile',
-    'value' => (int)$draftitemid]);
+echo html_writer::empty_tag('input', [
+    'type' => 'hidden',
+    'name' => 'logofile',
+    'id' => 'id_logofile',
+    'value' => (int)$draftitemid,
+]);
 echo html_writer::tag('small', get_string('logofile_desc', 'local_cohortbranding'), ['class' => 'form-text text-muted']);
 if (!empty($record->logourl)) {
     $logourlnote = get_string($haslogofile ? 'logourl_overridden' : 'logourl_current', 'local_cohortbranding');
     $logourlnote .= html_writer::empty_tag('br') . html_writer::tag('code', s($record->logourl));
     $logourlnote .= html_writer::div(
-        html_writer::empty_tag('input', ['type' => 'checkbox', 'name' => 'clearlogourl', 'id' => 'clearlogourl',
-            'value' => 1, 'class' => 'form-check-input']) .
+        html_writer::empty_tag('input', [
+            'type' => 'checkbox',
+            'name' => 'clearlogourl',
+            'id' => 'clearlogourl',
+            'value' => 1,
+            'class' => 'form-check-input',
+        ]) .
         html_writer::label(
             get_string('clearlogourl', 'local_cohortbranding'),
             'clearlogourl',

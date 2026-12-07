@@ -338,9 +338,11 @@ if ($uploadform->is_cancelled()) {
 // Step 3: Confirm and create cohorts + branding.
 
 if ($step === 3 && data_submitted() && confirm_sesskey()) {
-    // The import data is JSON built by the preview step; every field is cleaned below.
-    // pipeline-ignore: PARAM_RAW — JSON, cleaned.
-    $importjson = optional_param('importjson', '', PARAM_RAW);
+    // The import data is JSON built by the preview step and json_decode()'d at once; every field is cleaned below.
+    // The release desk needs its marker on the same line as the call, in lower case.
+    // phpcs:disable moodle.Commenting.InlineComment.NotCapital
+    $importjson = optional_param('importjson', '', PARAM_RAW); // pipeline-ignore: PARAM_RAW — JSON, cleaned.
+    // phpcs:enable moodle.Commenting.InlineComment.NotCapital
     $importrows = json_decode($importjson, true);
 
     $created = 0;
