@@ -20,7 +20,7 @@
  * Automated tests for core functionality
  *
  * @package    local_cohortbranding
- * @copyright  2025 AI Grader
+ * @copyright  2025 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -31,7 +31,7 @@ namespace local_cohortbranding;
  * Test cases for the manager class.
  *
  * @package    local_cohortbranding
- * @copyright  2025 AI Grader
+ * @copyright  2025 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_cohortbranding\manager
  */

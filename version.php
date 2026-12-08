@@ -23,19 +23,19 @@
  * - Semantic versioning
  *
  * @package    local_cohortbranding
- * @copyright  2025 AI Grader
+ * @copyright  2025 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_cohortbranding';
-$plugin->version   = 2026120701;          // 2026-12-07, v1.4.5
+$plugin->version   = 2026120800;          // 2026-12-08, v1.4.6
 $plugin->requires  = 2022041900;           // Moodle 4.0 minimum.
 $plugin->supported = [400, 503];           // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.4.5'; // Branding changes show at once.
-$plugin->release_prev = '1.4.4';
+$plugin->release   = '1.4.6';
+$plugin->release_prev = '1.4.5';
 
 // PHP version requirement - raised to 8.1 for modern features.
 $plugin->requires_php = '8.1';

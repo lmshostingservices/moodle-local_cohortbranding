@@ -24,7 +24,7 @@
  * Moodle 4.4+ uses the hook system defined in db/hooks.php.
  *
  * @package    local_cohortbranding
- * @copyright  2025 AI Grader
+ * @copyright  2025 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
