@@ -22,7 +22,7 @@
  * bulk-creates cohort branding records ready to go.
  *
  * @package    local_cohortbranding
- * @copyright  2025 AI Grader
+ * @copyright  2025 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -114,7 +114,7 @@ function local_cohortbranding_scrape_site($url) {
     // Normalise URL.
     $url = trim($url);
     if (empty($url)) {
-        $result['error'] = 'No URL provided';
+        $result['error'] = get_string('scrape_nourl', 'local_cohortbranding');
         return $result;
     }
     if (!preg_match('#^https?://#i', $url)) {
@@ -124,30 +124,24 @@ function local_cohortbranding_scrape_site($url) {
     // Parse base URL for resolving relative paths.
     $parsed = parse_url($url);
     if (!$parsed || empty($parsed['host'])) {
-        $result['error'] = 'Invalid URL format';
+        $result['error'] = get_string('scrape_badurl', 'local_cohortbranding');
         return $result;
     }
     $baseurl = $parsed['scheme'] . '://' . $parsed['host'];
 
-    // Fetch page HTML.
-    $context = stream_context_create([
-        'http' => [
-            'timeout'         => 15,
-            'user_agent'      => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ' .
-            'Chrome/120.0.0.0 Safari/537.36',
-            'follow_location' => true,
-            'max_redirects'   => 5,
-            'ignore_errors'   => true,
-        ],
-        'ssl' => [
-            'verify_peer'      => false,
-            'verify_peer_name' => false,
-        ],
+    // Fetch page HTML through Moodle's curl wrapper (TLS verified, blocked hosts honoured).
+    $curl = new \curl(['ignoresecurity' => false]);
+    $html = $curl->get($url, [], [
+        'CURLOPT_TIMEOUT' => 15,
+        'CURLOPT_CONNECTTIMEOUT' => 10,
+        'CURLOPT_FOLLOWLOCATION' => true,
+        'CURLOPT_MAXREDIRS' => 5,
     ]);
-
-    $html = @file_get_contents($url, false, $context);
+    if ($curl->get_errno() || !is_string($html)) {
+        $html = false;
+    }
     if ($html === false || strlen($html) < 100) {
-        $result['error'] = 'Could not fetch page (connection failed or empty response)';
+        $result['error'] = get_string('scrape_fetchfailed', 'local_cohortbranding');
         return $result;
     }
 
@@ -310,13 +304,9 @@ function local_cohortbranding_parse_csv($filepath) {
 
 if (optional_param('downloadsample', 0, PARAM_INT)) {
     $samplecsv = "name,url,primary_color,logo_url,secondary_color\n"
-        . "\"RMIT University\",\"https://www.rmit.edu.au\",\"\",\"\",\"\"\n"
-        . "\"Monash University\",\"https://www.monash.edu\",\"\",\"\",\"\"\n"
-        . "\"University of Melbourne\",\"https://www.unimelb.edu.au\",\"\",\"\",\"\"\n"
-        . "\"Charles Sturt University\",\"https://www.csu.edu.au\",\"\",\"\",\"\"\n"
-        . "\"Griffith University\",\"https://www.griffith.edu.au\",\"\",\"\",\"\"\n"
-        . "\"Springfield High School\",\"https://www.springfieldhigh.edu.au\",\"#003366\",\"\",\"#cc0000\"\n"
-        . "\"Riverside Training College\",\"https://www.rtc.edu.au\",\"\",\"\",\"\"\n";
+        . "\"Northside Training College\",\"https://www.example.com\",\"#003366\",\"\",\"#cc0000\"\n"
+        . "\"Harbour Skills Academy\",\"https://www.example.org\",\"#0f766e\",\"\",\"\"\n"
+        . "\"Ridgeview Community Campus\",\"\",\"#7c3aed\",\"\",\"#f59e0b\"\n";
 
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="cohort_branding_import_sample.csv"');

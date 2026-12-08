@@ -1,8 +1,4 @@
 name,url,primary_color,logo_url,secondary_color
-"RMIT University","https://www.rmit.edu.au","","",""
-"Monash University","https://www.monash.edu","","",""
-"University of Melbourne","https://www.unimelb.edu.au","","",""
-"Charles Sturt University","https://www.csu.edu.au","","",""
-"Griffith University","https://www.griffith.edu.au","","",""
-"Springfield High School","","#003366","","#CC0000"
-"Riverside Training College","","#005A9C","","#F5A623"
+"Northside Training College","https://www.example.com","#003366","","#cc0000"
+"Harbour Skills Academy","https://www.example.org","#0f766e","",""
+"Ridgeview Community Campus","","#7c3aed","","#f59e0b"

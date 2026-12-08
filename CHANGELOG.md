@@ -1,3 +1,15 @@
+## [v1.4.6] - 2026-12-08
+
+### Changed
+- Fetching a website's logo and colour during CSV import now goes through Moodle's own web client, with certificate checks on and the site's blocked-hosts list honoured. It used PHP's built-in download with certificate checks turned off.
+- The sample CSV uses made-up organisations on example.com instead of real universities.
+- Privacy: the plugin now declares the two outside services it uses: the web font provider a cohort's font is loaded from (each member's browser fetches the font) and lms-labs.com for the unlock check (no user data sent).
+- Copyright lines, settings help and the unlock message say LMS Labs instead of an old product name. Error messages from the logo fetch are translatable.
+- README rewritten: what the plugin does, setup, the CSV columns, outside services and support links.
+
+### Upgrade notes
+- Nothing to do.
+
 ## [v1.4.5] - 2026-12-07
 
 ### Fixed
