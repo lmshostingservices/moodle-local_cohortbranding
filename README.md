@@ -8,6 +8,8 @@ Give each Moodle cohort its own logo, colours and font, so every client, school 
 
 Cohort Branding lets a site administrator brand Moodle per cohort. When a member of a branded cohort is signed in, Moodle shows that cohort's logo, primary and secondary colours and, if chosen, its web font. People outside any branded cohort keep the site's normal look. When someone belongs to several branded cohorts, the branding with the highest priority wins.
 
+The cohort logo replaces the site logo in the top bar, so set a site logo first (Site administration > Appearance > Logos) or use a theme that shows one. Colours apply to the top-bar links, buttons and page headings.
+
 Branding is applied as a small stylesheet of CSS variables (`--cohort-primary`, `--cohort-secondary`), so it works with Boost-based themes and other plugins can use the same colours.
 
 ## Features
